@@ -220,6 +220,19 @@ input[type=number]{width:78px}
 .bkbanner[hidden]{display:none!important}
 .burst{position:fixed;pointer-events:none;z-index:30;font-size:18px;animation:burst 1.4s ease-out forwards}
 @keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(200deg);opacity:0}}
+.xform{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center}
+@media (max-width:640px){.xform{grid-template-columns:1fr 1fr}.xform #xText{grid-column:1/-1}}
+.xform input[type=text]{width:100%;background:rgba(5,8,22,.5);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--ink)}
+.xform input[type=number]{width:70px}
+.xmin{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:14px}
+.xlist{display:flex;flex-direction:column}
+.xitem{display:grid;grid-template-columns:auto 1fr auto auto;gap:10px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.xitem:first-child{border-top:0}
+.xitem .star{color:var(--c,var(--lg));text-shadow:0 0 8px var(--c,var(--lg))}
+.xitem .meta{font:500 12px var(--mono);color:var(--muted);white-space:nowrap}
+.xitem button{border:0;background:none;color:var(--dim);font-size:18px;line-height:1;padding:4px 6px;border-radius:8px}
+.xitem button:hover{color:var(--bad);background:rgba(248,113,113,.1)}
+.xempty{color:var(--muted);font-size:14px;margin:0}
 .settings .field{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .settings .field:first-of-type{border-top:0}
 .toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;background:rgba(18,26,62,.95);border:1px solid var(--line2);padding:10px 18px;border-radius:99px;font-size:14px;transition:.3s;pointer-events:none;z-index:10}
@@ -279,6 +292,18 @@ input[type=number]{width:78px}
       <div class="grammar" id="dGrammar"></div>
     </div>
     <div class="tracks" id="tracks"></div>
+    <div class="glass box stack">
+      <div class="row between"><h3>✨ Dodatkowo dziś</h3><span class="small muted" id="xCount"></span></div>
+      <form class="xform" id="xForm" autocomplete="off">
+        <input type="text" id="xText" maxlength="160" placeholder="Co jeszcze zrobiłaś? np. serial po angielsku" aria-label="Co jeszcze zrobiłaś">
+        <select id="xTrack" aria-label="Obszar">
+          <option value="">Inne</option><option value="ee">Everyday English</option><option value="be">Business English</option><option value="sp">Mowa</option><option value="lg">Słówka logistyczne</option>
+        </select>
+        <span class="xmin"><input type="number" id="xMin" min="0" max="600" placeholder="0" aria-label="Minuty"> min</span>
+        <button class="btn primary" type="submit">+ Dodaj</button>
+      </form>
+      <div class="xlist" id="xList"></div>
+    </div>
     <div class="glass box stack">
       <div class="row between"><h3>🛰 Stacja życia — nawyki</h3><span class="small muted" id="hWeek"></span></div>
       <div class="habits" id="habits"></div>
@@ -547,8 +572,8 @@ function normalize(s){const d=defState();if(!s||typeof s!=='object')return d;
     skills:{start:{...d.skills.start,...((s.skills||{}).start||{})},now:{...d.skills.now,...((s.skills||{}).now||{})}}}}
 let state=defState();
 try{const raw=localStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw))}catch(e){}
-const dayRec=k=>{if(!state.days[k])state.days[k]={m:{ee:0,be:0,sp:0,lg:0},t:{},h:{},w:0,p:0,n:'',log:[]};const r=state.days[k];r.m=r.m||{ee:0,be:0,sp:0,lg:0};r.t=r.t||{};r.h=r.h||{};r.log=r.log||[];return r};
-const peek=k=>{const r=state.days[k]||{};return {m:r.m||{ee:0,be:0,sp:0,lg:0},t:r.t||{},h:r.h||{},w:r.w||0,p:r.p||0,n:r.n||'',log:r.log||[]}};
+const dayRec=k=>{if(!state.days[k])state.days[k]={m:{ee:0,be:0,sp:0,lg:0},t:{},h:{},w:0,p:0,n:'',log:[]};const r=state.days[k];r.m=r.m||{ee:0,be:0,sp:0,lg:0};r.t=r.t||{};r.h=r.h||{};r.log=r.log||[];r.x=r.x||[];return r};
+const peek=k=>{const r=state.days[k]||{};return {x:r.x||[],m:r.m||{ee:0,be:0,sp:0,lg:0},t:r.t||{},h:r.h||{},w:r.w||0,p:r.p||0,n:r.n||'',log:r.log||[]}};
 const weekKeys=k=>{const d=parseKey(k);const off=(d.getDay()+6)%7;const mon=addDays(k,-off);return Array.from({length:7},(_,i)=>addDays(mon,i))};
 const habitStreak=id=>{let k=todayKey(),n=0;if(!peek(k).h[id])k=addDays(k,-1);while(peek(k).h[id]){n++;k=addDays(k,-1)}return n};
 const goalTotal=()=>TRACKS.reduce((a,t)=>a+(+state.goals[t.id]||0),0);
@@ -657,7 +682,7 @@ function renderToday(){
       <div class="quick" aria-label="Dodaj minuty">${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="${n}">+${n}</button>`).join('')}<button data-add="${t.id}" data-n="-5">−5</button>
         <button data-focus="${t.id}" title="Pomodoro dla tej orbity">🌪 pomodoro</button></div>
     </div>`}).join('');
-  renderHabits();renderBanner();renderBackup();
+  renderHabits();renderBanner();renderBackup();renderExtras();
   $('#wCount').textContent=rec.w||0;
   const note=$('#note');if(document.activeElement!==note)note.value=rec.n||'';
 }
@@ -761,6 +786,7 @@ function renderProg(){
     [`${streak()}<small> dni</small>`,'seria (≥50% celu)'],
     [`${pomos}`,'ukończone pomodoro'],
     [`${words}`,'nowe słówka'],
+    [`${allKeys.reduce((a,k)=>a+((state.days[k].x||[]).length),0)}`,'✨ dodatkowe aktywności'],
     [`${met}<small> / 30</small>`,'dni z pełnym celem'],
     [`${keys.filter(k=>peek(k).h.gym).length}`,'🏃 treningi w misji'],
     [`${keys.filter(k=>peek(k).h.read).length}`,'📖 dni z czytaniem'],
@@ -883,6 +909,21 @@ $('#importFile').addEventListener('change',async e=>{const f=e.target.files[0];e
     state=normalize(data);state.updated=Date.now();save();viewKey=todayKey();renderAll();toast('📂 Dane wczytane — witaj z powrotem!')}
   catch(err){toast('To nie jest plik kopii trackera')}});
 $('#copyData').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify(state));toast('Skopiowano dane do schowka')}catch(e){toast('Nie udało się skopiować')}};
+
+
+/* ---------- extras ---------- */
+function renderExtras(){const x=peek(viewKey).x;
+  $('#xCount').textContent=x.length?`${x.length} ${x.length===1?'rzecz':x.length<5?'rzeczy':'rzeczy'} · ${x.reduce((a,e)=>a+(e.m||0),0)} min`:'';
+  $('#xList').innerHTML=x.length?x.map((e,i)=>{const t=TRACKS.find(y=>y.id===e.tr);
+    return `<div class="xitem" style="${t?'--c:'+t.c:''}"><span class="star">✦</span><span>${esc(e.t)}</span><span class="meta">${t?t.name.replace('Słówka logistyczne','Logistyka'):'Inne'}${e.m?' · '+e.m+' min':''}</span><button data-xdel="${i}" aria-label="Usuń: ${esc(e.t)}" title="Usuń">×</button></div>`}).join('')
+    :'<p class="xempty">Zrobiłaś coś ponad plan? Dopisz to tutaj — każda rzecz się liczy.</p>'}
+$('#xForm').addEventListener('submit',e=>{e.preventDefault();const t=$('#xText').value.trim();if(!t){$('#xText').focus();return}
+  if(diffDays(todayKey(),viewKey)>0){toast('Tego dnia jeszcze nie było 🙂');return}
+  const tr=$('#xTrack').value,m=Math.max(0,Math.min(600,Math.round(+$('#xMin').value||0)));const r=dayRec(viewKey);
+  r.x.push({t:t.slice(0,160),tr,m});if(tr&&m)r.m[tr]=(r.m[tr]||0)+m;save();
+  $('#xText').value='';$('#xMin').value='';renderToday();renderHeader();toast(m&&tr?`✦ Dodano · +${m} min`:'✦ Dodano')});
+$('#xList').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]');if(!b)return;const r=dayRec(viewKey);const it=r.x[+b.dataset.xdel];if(!it)return;
+  r.x.splice(+b.dataset.xdel,1);if(it.tr&&it.m)r.m[it.tr]=Math.max(0,(r.m[it.tr]||0)-it.m);save();renderToday();renderHeader()});
 
 /* ---------- render ---------- */
 function renderView(){if(view==='today')renderToday();if(view==='pomo')renderPomo();if(view==='prog')renderProg();if(view==='plan')renderPlan()}
