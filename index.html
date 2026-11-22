@@ -108,7 +108,9 @@ section[hidden]{display:none!important}
 .task a{font-size:13px;white-space:nowrap}
 .quick{display:flex;gap:6px;flex-wrap:wrap}
 .quick button{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:99px;padding:4px 10px;font:500 12.5px var(--mono);color:var(--muted)}
-.quick button:hover{color:var(--ink);border-color:var(--c)}
+.quick button:hover:not(:disabled){color:var(--ink);border-color:var(--c)}
+.quick button:disabled{opacity:.35;cursor:default}
+.quick button[data-reset]{margin-left:auto}
 .counter{display:flex;align-items:center;gap:10px}
 .counter b{font:700 26px var(--display);min-width:44px;text-align:center}
 textarea{width:100%;min-height:78px;resize:vertical;background:rgba(5,8,22,.5);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
@@ -679,7 +681,7 @@ function renderToday(){
       <div class="tbar"><i style="width:${gt?Math.min(100,m/gt*100):0}%"></i></div>
       <div>${tasks[t.id].map(x=>`<div class="task ${rec.t[x.id]?'done':''}"><input type="checkbox" class="chk" id="c-${x.id}" data-task="${x.id}" ${rec.t[x.id]?'checked':''}>
         <div><label for="c-${x.id}">${esc(x.t)}</label>${x.f?`<span class="frames">${esc(x.f)}</span>`:''}${x.a?` <a href="${x.a}" target="_blank" rel="noopener">otwórz ↗</a>`:''}</div></div>`).join('')}</div>
-      <div class="quick" aria-label="Dodaj minuty">${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="${n}">+${n}</button>`).join('')}<button data-add="${t.id}" data-n="-5">−5</button>
+      <div class="quick" aria-label="Zmień minuty">${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="${n}">+${n}</button>`).join('')}${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="-${n}" ${m?'':'disabled'}>−${n}</button>`).join('')}<button data-reset="${t.id}" ${m?'':'disabled'} title="Wyzeruj minuty w tym obszarze">↺ zeruj</button>
         <button data-focus="${t.id}" title="Pomodoro dla tej orbity">🌪 pomodoro</button></div>
     </div>`}).join('');
   renderHabits();renderBanner();renderBackup();renderExtras();
@@ -708,7 +710,10 @@ $('#tracks').addEventListener('change',e=>{const id=e.target.dataset.task;if(!id
   const all=Object.values(tasksFor(Math.min(Math.max(dayNum(viewKey),1),30))).flat();if(all.every(x=>r.t[x.id]))toast('Wszystkie zadania dnia zaliczone ✦')});
 $('#tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add){const r=dayRec(viewKey);r.m[b.dataset.add]=Math.max(0,(r.m[b.dataset.add]||0)+ +b.dataset.n);save();renderToday();renderHeader()}
-  if(b.dataset.focus){pomoTrack=b.dataset.focus;go('pomo')}});
+  if(b.dataset.focus){pomoTrack=b.dataset.focus;go('pomo')}
+  if(b.dataset.reset){const id=b.dataset.reset,t=TRACKS.find(x=>x.id===id),r=dayRec(viewKey),m=r.m[id]||0;if(!m)return;
+    ask(`Wyzerować ${t.name}?`,`Minuty w tym obszarze (${m} min) w tym dniu zmienią się na 0. Zadania i nawyki zostaną bez zmian.`).then(ok=>{if(!ok)return;
+      r.m[id]=0;save();renderToday();renderHeader();toast(`↺ ${t.name}: 0 min`)})}});
 document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{const r=dayRec(viewKey);r.w=Math.max(0,(r.w||0)+ +b.dataset.w);save();$('#wCount').textContent=r.w});
 let noteT;$('#note').addEventListener('input',e=>{clearTimeout(noteT);const k=viewKey,v=e.target.value;noteT=setTimeout(()=>{dayRec(k).n=v;save()},700)});
 
