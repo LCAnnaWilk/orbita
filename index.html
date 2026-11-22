@@ -224,7 +224,7 @@ input[type=number]{width:78px}
 @keyframes burst{0%{transform:translate(0,0) scale(.4);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(200deg);opacity:0}}
 .qbox{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .qrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
-.qrow input{width:56px;padding:5px 8px!important}
+.qrow input{width:72px;padding:5px 8px!important}
 .qrow .btn{padding:5px 10px}
 .qchips{display:flex;gap:6px;flex-wrap:wrap}
 .qchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:3px 4px 3px 10px;font:500 12.5px var(--mono);background:rgba(255,255,255,.04)}
@@ -236,7 +236,7 @@ input[type=number]{width:78px}
 .xform{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center}
 @media (max-width:640px){.qbox{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .qrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
-.qrow input{width:56px;padding:5px 8px!important}
+.qrow input{width:72px;padding:5px 8px!important}
 .qrow .btn{padding:5px 10px}
 .qchips{display:flex;gap:6px;flex-wrap:wrap}
 .qchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line2);border-radius:99px;padding:3px 4px 3px 10px;font:500 12.5px var(--mono);background:rgba(255,255,255,.04)}
@@ -433,8 +433,7 @@ input[type=number]{width:78px}
       <div class="field"><span>🏃 Ćwiczenia — razy w tygodniu</span><input type="number" min="1" max="7" data-ht="gym"></div>
       <div class="field"><span>📖 Czytanie / audiobook — razy w tygodniu</span><input type="number" min="1" max="7" data-ht="read"></div>
       <div class="field"><span>📞 Rozmowa ze znajomymi — razy w tygodniu</span><input type="number" min="1" max="7" data-ht="friends"></div>
-      <div class="field"><span>🌙 Retinal — razy w tygodniu</span><input type="number" min="1" max="7" data-ht="retinal"></div>
-      <div class="field"><span>✨ Kwas glikolowy — razy w tygodniu</span><input type="number" min="1" max="7" data-ht="glycolic"></div>
+
       <div class="row" style="padding-top:8px">
         <button class="btn sm primary" id="exportData">💾 Zapisz kopię do pliku</button>
         <button class="btn sm" id="importBtn">📂 Wczytaj kopię z pliku</button>
@@ -554,8 +553,8 @@ const HABITS = [
   {id:'noscroll', name:'Bez scrollowania', icon:'📵', hc:'#facc15', daily:true, on:'Wolna od scrolla', off:'Bez scrolla dziś'},
   {id:'nobuy', name:'Bez zbędnych zakupów', sub:'kupuję tylko to, czego potrzebuję', icon:'🛍', hc:'#fb7185', daily:true, on:'Nic zbędnego', off:'Bez zbędnych zakupów'},
   {id:'tidy', name:'Rzeczy na swoim miejscu', sub:'odkładam od razu tam, gdzie ich miejsce', icon:'🧺', hc:'#5eead4', daily:true, on:'Wszystko na miejscu', off:'Odłożyłam na miejsce'},
-  {id:'retinal', grp:'skin', name:'Retinal', icon:'🌙', hc:'#c4b5fd', weekly:true, on:'Nałożony', off:'Nałożyłam retinal'},
-  {id:'glycolic', grp:'skin', name:'Kwas glikolowy', icon:'✨', hc:'#fda4af', weekly:true, on:'Nałożony', off:'Nałożyłam kwas'}
+  {id:'retinal', grp:'skin', name:'Retinal', icon:'🌙', hc:'#c4b5fd', weekly:true, min:2, max:3, on:'Nałożony', off:'Nałożyłam retinal'},
+  {id:'glycolic', grp:'skin', name:'Kwas glikolowy', icon:'✨', hc:'#fda4af', every:14, on:'Nałożony', off:'Nałożyłam kwas'}
 ];
 const LEVELS = ['A2','A2+','B1','B1+','B2','B2+','C1'];
 const SKILLS = [{id:'vocab',name:'Słownictwo'},{id:'listen',name:'Słuchanie'},{id:'read',name:'Czytanie'},{id:'write',name:'Pisanie'},{id:'speak',name:'Mowa'}];
@@ -572,7 +571,7 @@ function tasksFor(day){
       {id:'ee3', t:'Learnote — powtórka słówek, 10 min', f:'Na koniec wybierz 3 słowa i powiedz z nimi zdania na głos'}
     ],
     be:[
-      {id:'be1', t:'Tłumaczenie zdań PL → EN — 8 zdań biznesowych w Quizie słówek angielskich, na głos i na piśmie', a:L.quiz, score:8},
+      {id:'be1', t:'Tłumaczenie zdań PL → EN w Quizie słówek angielskich — rundy po 10 zdań, na głos i na piśmie', a:L.quiz, score:8},
       {id:'be3', t:'Fiszki EN → PL — widzisz angielskie słowo i mówisz, co znaczy', f:'Ustaw kierunek EN → PL; nie znasz słowa? powiedz zdanie, w którym go użyjesz', a: d%2?L.be3:L.fiszkiBiz},
       {id:'be2', t: d>=22 && d%2===0 ? 'Trener Q&A z inwestorami — 3 pytania' : 'Napisz maila (6–8 zdań) na temat: '+wk.focus.split(': ')[1], a: d>=22&&d%2===0?L.qa:null}
     ],
@@ -598,7 +597,7 @@ const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(
 const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
 function defState(){return {v:1,start:todayKey(),goals:{ee:30,be:40,sp:50,lg:30},days:{},checks:{},
   skills:{start:{vocab:2,listen:2,read:2,write:2,speak:0},now:{vocab:2,listen:2,read:2,write:2,speak:0}},
-  pomo:{work:25,short:5,long:15,every:4,auto:true},ht:{gym:3,read:5,friends:1,retinal:3,glycolic:2},rw:{text:{},got:{},seen:{}},lastBackup:0,updated:0}}
+  pomo:{work:25,short:5,long:15,every:4,auto:true},ht:{gym:3,read:5,friends:1},rw:{text:{},got:{},seen:{}},lastBackup:0,updated:0}}
 function normalize(s){const d=defState();if(!s||typeof s!=='object')return d;
   return {...d,...s,goals:{...d.goals,...(s.goals||{})},pomo:{...d.pomo,...(s.pomo||{})},ht:{...d.ht,...(s.ht||{})},rw:{text:{...((s.rw||{}).text||{})},got:{...((s.rw||{}).got||{})},seen:{...((s.rw||{}).seen||{})}},days:s.days||{},checks:s.checks||{},
     skills:{start:{...d.skills.start,...((s.skills||{}).start||{})},now:{...d.skills.now,...((s.skills||{}).now||{})}}}}
@@ -721,11 +720,15 @@ function renderToday(){
 function lastUsed(id){for(let i=0;i<120;i++){const k=addDays(todayKey(),-i);if(peek(k).h[id])return i}return null}
 function habitRow(h,wk,tk,rec,DN){const cnt=wk.filter(k=>peek(k).h[h.id]).length;const target=h.daily?7:(+state.ht[h.id]||1);
     let sub;if(h.daily)sub=`seria: ${habitStreak(h.id)} ${habitStreak(h.id)===1?'dzień':'dni'} · ${cnt}/7 w tym tygodniu${h.sub?' · '+h.sub:''}`;
-    else if(h.grp==='skin'){const lu=lastUsed(h.id);sub=`${cnt}/${target} w tym tygodniu · ${lu===null?'jeszcze nie stosowany':lu===0?'ostatnio: dziś':lu===1?'ostatnio: wczoraj':'ostatnio: '+lu+' dni temu'}`}
+    else if(h.grp==='skin'){const lu=lastUsed(h.id);const ago=lu===null?'jeszcze nie stosowany':lu===0?'ostatnio: dziś':lu===1?'ostatnio: wczoraj':'ostatnio: '+lu+' dni temu';
+      if(h.every){sub=`raz na 2 tygodnie · ${ago}${lu===null?' — możesz dziś':lu<h.every?' · następny za '+(h.every-lu)+' '+((h.every-lu)===1?'dzień':'dni'):' — czas na kolejny'}`}
+      else{sub=`${cnt}/${h.min}–${h.max} w tym tygodniu${cnt>h.max?' (ponad plan)':''} · ${ago}`}}
     else sub=`${cnt}/${target} w tym tygodniu${h.sub?' · '+h.sub:''}`;
-    const goalHit=!h.daily&&cnt>=target;const on=!!rec.h[h.id];
+    let goalHit=!h.daily&&cnt>=target;
+    if(h.min)goalHit=cnt>=h.min;
+    if(h.every){const lu=lastUsed(h.id);goalHit=lu!==null&&lu<h.every}const on=!!rec.h[h.id];
     return `<div class="habit" style="--hc:${h.hc}"><span class="hicon">${h.icon}</span>
-      <span class="hname">${h.name}<small class="${goalHit?'goal':''}">${goalHit?'✓ cel tygodnia osiągnięty · ':''}${sub}</small></span>
+      <span class="hname">${h.name}<small class="${goalHit?'goal':''}">${goalHit?(h.every?'✓ w normie · ':'✓ cel tygodnia osiągnięty · '):''}${sub}</small></span>
       <span class="wk7">${wk.map((k,i)=>`<span class="${peek(k).h[h.id]?'on':''} ${k===viewKey?'cur':''} ${diffDays(tk,k)>0?'out':''}" title="${DN[i]}">${DN[i]}</span>`).join('')}</span>
       <button class="htoggle" data-habit="${h.id}" aria-pressed="${on}">${on?'✓ '+h.on:h.off}</button></div>`}
 function renderHabits(){
@@ -741,7 +744,8 @@ const habitClick=e=>{const b=e.target.closest('[data-habit]');if(!b)return;
   if(diffDays(todayKey(),viewKey)>0){toast('Tego dnia jeszcze nie było 🙂');return}
   const r=dayRec(viewKey),id=b.dataset.habit;if(r.h[id])delete r.h[id];else r.h[id]=true;save();renderHabits();
   const h=HABITS.find(x=>x.id===id);if(r.h[id]){if(h.daily){const s=habitStreak(id);toast(s>1?`${h.icon} ${s} dni z rzędu — tak trzymaj!`:`${h.icon} Dobry wybór na dziś`)}
-    else{const c=weekKeys(viewKey).filter(k=>peek(k).h[id]).length;if(c===+state.ht[id])toast(`${h.icon} Cel tygodnia osiągnięty ★`)}}};
+    else if(h.every){toast(`${h.icon} Zapisane — następny za 2 tygodnie`)}
+    else{const c=weekKeys(viewKey).filter(k=>peek(k).h[id]).length;if(c===(h.min||+state.ht[id]))toast(`${h.icon} Cel tygodnia osiągnięty ★`)}}};
 $('#habits').addEventListener('click',e=>habitClick(e));$('#skin').addEventListener('click',e=>{habitClick(e);const r=peek(viewKey);if(e.target.closest('[data-habit]')&&r.h.retinal&&r.h.glycolic)setTimeout(()=>toast('⚠️ Retinal i kwas tego samego wieczoru — upewnij się, że tak miało być'),900)});
 $('#tracks').addEventListener('change',e=>{const id=e.target.dataset.task;if(!id)return;const r=dayRec(viewKey);
   if(e.target.checked)r.t[id]=true;else delete r.t[id];save();renderToday();renderHeader();
@@ -830,7 +834,7 @@ function renderProg(){
     [`${pomos}`,'ukończone pomodoro'],
     [`${words}`,'nowe słówka'],
     [`${allKeys.reduce((a,k)=>a+((state.days[k].x||[]).length),0)}`,'✨ dodatkowe aktywności'],
-    (()=>{const rs=allKeys.flatMap(k=>Object.values(state.days[k].q||{}).flat());const av=rs.length?Math.round(rs.reduce((a,r)=>a+r.ok/r.n,0)/rs.length*100):0;return [`${rs.length}<small>${rs.length?' · śr. '+av+'%':''}</small>`,'🧩 rundy quizu']})(),
+    (()=>{const rs=allKeys.flatMap(k=>Object.values(state.days[k].q||{}).flat());const av=rs.length?Math.round(rs.reduce((a,r)=>a+rp(r),0)/rs.length):0;return [`${rs.length}<small>${rs.length?' · śr. '+av+'%':''}</small>`,'🧩 rundy quizu']})(),
     [`${met}<small> / 30</small>`,'dni z pełnym celem'],
     [`${keys.filter(k=>peek(k).h.gym).length}`,'🏃 treningi w misji'],
     [`${keys.filter(k=>peek(k).h.read).length}`,'📖 dni z czytaniem'],
@@ -973,23 +977,21 @@ $('#xList').addEventListener('click',e=>{const b=e.target.closest('[data-xdel]')
 
 
 /* ---------- quiz rounds ---------- */
-function scoreBox(x,rec){const rs=(rec.q||{})[x.id]||[];const def=(state.qTotal||{})[x.id]||x.score;
-  const pct=r=>r.n?Math.round(r.ok/r.n*100):0;
-  const chips=rs.map((r,i)=>{const p=pct(r);return `<span class="qchip ${p>=80?'good':p>=50?'mid':''}">R${i+1} · ${r.ok}/${r.n} · ${p}%<button data-qdel="${x.id}" data-i="${i}" aria-label="Usuń rundę ${i+1}" title="Usuń">×</button></span>`}).join('');
-  const sum=rs.length?`najlepsza ${Math.max(...rs.map(pct))}% · średnio ${Math.round(rs.reduce((a,r)=>a+pct(r),0)/rs.length)}%`:'';
-  return `<div class="qbox"><div class="qrow">Wynik rundy: <input type="number" min="0" max="200" id="qok-${x.id}" placeholder="0" aria-label="Poprawne odpowiedzi"> / <input type="number" min="1" max="200" id="qn-${x.id}" value="${def}" aria-label="Liczba pytań"><button class="btn sm" data-qadd="${x.id}">+ Zapisz rundę</button>${sum?`<span class="qsum">${sum}</span>`:''}</div>${rs.length?`<div class="qchips">${chips}</div>`:''}</div>`}
-function addRound(id){const ok=Math.round(+$('#qok-'+id).value),n=Math.round(+$('#qn-'+id).value);
-  if(!(n>=1)){toast('Podaj liczbę pytań w rundzie');return}if(!(ok>=0)||$('#qok-'+id).value===''){toast('Wpisz, ile było poprawnych');$('#qok-'+id).focus();return}
-  if(ok>n){toast('Poprawnych nie może być więcej niż pytań');return}
+const rp=r=>r.p!=null?r.p:(r.n?Math.round(r.ok/r.n*100):0);
+function scoreBox(x,rec){const rs=(rec.q||{})[x.id]||[];
+  const chips=rs.map((r,i)=>{const p=rp(r);return `<span class="qchip ${p>=80?'good':p>=50?'mid':''}">R${i+1} · ${p}%<button data-qdel="${x.id}" data-i="${i}" aria-label="Usuń rundę ${i+1}" title="Usuń">×</button></span>`}).join('');
+  const sum=rs.length?`${rs.length} ${rs.length===1?'runda':rs.length<5?'rundy':'rund'} · najlepsza ${Math.max(...rs.map(rp))}% · średnio ${Math.round(rs.reduce((a,r)=>a+rp(r),0)/rs.length)}%`:'';
+  return `<div class="qbox"><div class="qrow">Wynik rundy ${rs.length+1}: <input type="number" min="0" max="100" id="qp-${x.id}" placeholder="np. 66" aria-label="Wynik rundy w procentach"> %<button class="btn sm" data-qadd="${x.id}">+ Zapisz rundę</button></div>${sum?`<span class="qsum">${sum}</span>`:''}${rs.length?`<div class="qchips">${chips}</div>`:''}</div>`}
+function addRound(id){const el=$('#qp-'+id);const v=el.value.trim();const p=Math.round(+v);
+  if(v===''||!(p>=0&&p<=100)){toast('Wpisz wynik od 0 do 100%');el.focus();return}
   if(diffDays(todayKey(),viewKey)>0){toast('Tego dnia jeszcze nie było 🙂');return}
-  const r=dayRec(viewKey);(r.q[id]=r.q[id]||[]).push({ok,n,at:new Date().toTimeString().slice(0,5)});
-  state.qTotal=state.qTotal||{};state.qTotal[id]=n;
-  const p=Math.round(ok/n*100);if(!r.t[id])r.t[id]=true;save();renderToday();renderHeader();
+  const r=dayRec(viewKey);(r.q[id]=r.q[id]||[]).push({p,at:new Date().toTimeString().slice(0,5)});
+  if(!r.t[id])r.t[id]=true;save();renderToday();renderHeader();
   toast(p===100?'🌟 Bezbłędnie! Runda zapisana':p>=80?`✦ Świetnie — ${p}%`:`Runda zapisana — ${p}%. Kolejna będzie lepsza`);
-  setTimeout(()=>{const el=$('#qok-'+id);if(el)el.focus()},50)}
+  setTimeout(()=>{const e=$('#qp-'+id);if(e)e.focus()},50)}
 $('#tracks').addEventListener('click',e=>{const a=e.target.closest('[data-qadd]');if(a){addRound(a.dataset.qadd);return}
   const d=e.target.closest('[data-qdel]');if(d){const r=dayRec(viewKey);const arr=r.q[d.dataset.qdel]||[];arr.splice(+d.dataset.i,1);save();renderToday()}});
-$('#tracks').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=(e.target.id||'').match(/^q(?:ok|n)-(.+)$/);if(!m)return;e.preventDefault();addRound(m[1])});
+$('#tracks').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=(e.target.id||'').match(/^qp-(.+)$/);if(!m)return;e.preventDefault();addRound(m[1])});
 
 /* ---------- render ---------- */
 function renderView(){if(view==='today')renderToday();if(view==='pomo')renderPomo();if(view==='prog')renderProg();if(view==='plan')renderPlan()}
