@@ -426,7 +426,6 @@ input[type=number]{width:78px}
 <script>
 /* ---------- content ---------- */
 const L = {
-  smalltalk:'https://claude.ai/artifact/XkVPwESZ4bS5D4Ri157jA7',
   fiszkiEE:'https://claude.ai/artifact/8JiE2id8bRnqDPUF9xjEJj',
   a1c1:'https://claude.ai/artifact/NMAGbcfvtGAZpKUWT1TiCq',
   quiz:'https://claude.ai/artifact/T8CY4Kvw5daSgnPZBUfhyk',
@@ -448,7 +447,7 @@ const WEEKS = [
   {n:1, planet:'Mars', name:'Fundament', from:1, to:7, focus:'Mowa A2 → A2+: o sobie, pracy i dniu', grammar:'<b>Past Simple vs Present Perfect.</b> "I <i>worked</i> in Gdańsk in 2020" (zamknięte) vs "I <i>have worked</i> here for three years" (trwa do dziś).',
    checks:['Przedstawię się i opowiem o pracy przez 2 min bez notatek','Opowiem o przeszłości w Past Simple bez polskich wtrąceń','Znam 40 nowych słów logistycznych','Utrzymam 3-minutowy small talk']},
   {n:2, planet:'Jowisz', name:'Płynność', from:8, to:14, focus:'Mowa B1: procesy i problemy w logistyce', grammar:'<b>Strona bierna.</b> "The goods <i>are loaded</i> / <i>were delivered</i> / <i>will be shipped</i> on Monday."',
-   checks:['Wyjaśnię proces wysyłki krok po kroku (strona bierna)','Poinformuję klienta o opóźnieniu przez telefon','Rozumiem dialog ze Small Talk Radio bez czytania','Napiszę maila do przewoźnika w 10 minut']},
+   checks:['Wyjaśnię proces wysyłki krok po kroku (strona bierna)','Poinformuję klienta o opóźnieniu przez telefon','Rozumiem 10 minut serialu z angielskimi napisami bez pauzowania','Napiszę maila do przewoźnika w 10 minut']},
   {n:3, planet:'Saturn', name:'Biznes', from:15, to:21, focus:'B2: spotkania, maile, negocjacje', grammar:'<b>Tryby warunkowe 1 i 2.</b> "If you confirm today, we <i>will ship</i> on Monday." · "If we had more trucks, we <i>would</i> cut lead times."',
    checks:['Poprowadzę 5-minutowe spotkanie po angielsku','Wynegocjuję cenę zwrotami warunkowymi','Zaprezentuję 3 KPI z liczbami','Odpowiem na reklamację spokojnie i profesjonalnie']},
   {n:4, planet:'Neptun', name:'Precyzja', from:22, to:30, focus:'B2+: kolokacje, opinie, prezentacje, Q&A', grammar:'<b>Hedging i inwersja.</b> "It would seem that…", "Arguably…", "Not only did we cut costs, but we also…"',
@@ -537,7 +536,7 @@ function tasksFor(day){
   const mins = d<=7?2:d<=21?3:4;
   return {
     ee:[
-      {id:'ee1', t: d%2 ? 'Small Talk Radio — 1 dialog, potem przeczytaj go na głos' : 'Fiszki EE — 15 min słuchania i powtarzania', a: d%2?L.smalltalk:L.fiszkiEE},
+      {id:'ee1', t: d%2 ? 'Serial lub YouTube po angielsku — 15 min z angielskimi napisami' : 'Fiszki EE — 15 min słuchania i powtarzania', f: d%2 ? 'Wypisz 3 zwroty, które usłyszałaś, i powiedz je na głos' : null, a: d%2?null:L.fiszkiEE},
       {id:'ee2', t: d%2 ? 'a1-c1 — 20 nowych fiszek z Oxford 3000/5000' : 'a1-c1 — tłumaczenie 5 zdań z dzisiejszymi słowami', a:L.a1c1},
       {id:'ee3', t:'Learnote — powtórka słówek, 10 min', f:'Na koniec wybierz 3 słowa i powiedz z nimi zdania na głos'}
     ],
@@ -548,7 +547,7 @@ function tasksFor(day){
     ],
     sp:[
       {id:'sp1', t:`Mów ${review?'bez przerwy':'3 × '+mins+' min'}: ${SPEAK[i][0]}`, f:SPEAK[i][1]},
-      {id:'sp2', t:'Shadowing 10 min — powtarzaj za lektorem, naśladując rytm i intonację', a:L.smalltalk},
+      {id:'sp2', t:'Shadowing 10 min — powtarzaj za lektorem w Fiszkach EE, naśladując rytm i intonację', a:L.fiszkiEE},
       {id:'sp3', t: d>=15 ? 'Speaking Coach — 1 rozmowa na temat dnia' : 'Speaking Coach — 1 krótka rozmowa', a:L.coach}
     ],
     lg:[
