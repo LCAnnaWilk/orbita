@@ -71,7 +71,7 @@ nav.tabs{display:flex;gap:4px;padding:5px;border-radius:16px;margin-bottom:14px;
 nav.tabs button{flex:1 0 auto;border:0;background:none;color:var(--muted);font-weight:600;padding:10px 14px;border-radius:12px;white-space:nowrap}
 nav.tabs button[aria-selected="true"]{background:linear-gradient(135deg,rgba(125,211,252,.22),rgba(167,139,250,.28));color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--lg);outline-offset:2px}
-section[hidden]{display:none!important}
+section[hidden],[hidden]{display:none!important}
 
 /* buttons */
 .btn{border:1px solid var(--line2);background:var(--glass2);padding:9px 14px;border-radius:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink)}
@@ -141,6 +141,12 @@ input[type=number]{width:78px}
 .chip{border:1px solid var(--line2);background:rgba(255,255,255,.04);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13.5px;display:inline-flex;gap:7px;align-items:center;color:var(--muted)}
 .chip[aria-pressed="true"]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 18%,transparent);box-shadow:0 0 14px -4px var(--c)}
 .chip .dot{width:9px;height:9px}
+.pmseg{display:inline-flex;border:1px solid var(--line2);border-radius:99px;padding:3px;background:rgba(5,8,22,.4)}
+.pmseg button{border:0;background:none;color:var(--muted);font-weight:600;font-size:13.5px;padding:6px 14px;border-radius:99px}
+.pmseg button[aria-pressed="true"]{background:linear-gradient(135deg,rgba(125,211,252,.25),rgba(167,139,250,.3));color:var(--ink)}
+.swpill{position:fixed;right:16px;bottom:18px;z-index:15;border:1px solid rgba(125,211,252,.5);background:rgba(18,26,62,.92);color:var(--ink);border-radius:99px;padding:9px 14px;font:600 14px var(--mono);box-shadow:0 8px 24px -10px rgba(56,189,248,.7);backdrop-filter:blur(8px)}
+.swpill.paused{border-color:var(--line2);color:var(--muted);box-shadow:none}
+.swpill[hidden]{display:none}
 .tomatoes{display:flex;gap:6px;flex-wrap:wrap;min-height:22px}
 .tomato{width:18px;height:18px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fde68a,#f59e0b 55%,#b45309);box-shadow:0 0 10px rgba(245,158,11,.6)}
 .tomato.empty{background:none;border:1.5px dashed var(--line2);box-shadow:none}
@@ -290,7 +296,7 @@ input[type=number]{width:78px}
 
   <nav class="tabs glass" role="tablist">
     <button role="tab" data-v="today" aria-selected="true">✦ Dziś</button>
-    <button role="tab" data-v="pomo" aria-selected="false">🌪 Pomodoro</button>
+    <button role="tab" data-v="pomo" aria-selected="false">🌪 Pomodoro · Stoper</button>
     <button role="tab" data-v="prog" aria-selected="false">🪐 Postęp</button>
     <button role="tab" data-v="plan" aria-selected="false">🔭 Plan 30 dni</button>
   </nav>
@@ -362,17 +368,24 @@ input[type=number]{width:78px}
   <section id="v-pomo" hidden>
     <div class="pomo">
       <div class="glass stage" id="stage">
+        <div class="pmseg" role="tablist" aria-label="Tryb liczenia czasu"><button data-pm="pomo" aria-pressed="true">🌪 Pomodoro</button><button data-pm="sw" aria-pressed="false">⏱ Stoper</button></div>
         <div class="mode" id="pMode">Skupienie</div>
         <div class="vortex" id="vortex"><div class="funnel" id="funnel"></div></div>
         <div class="time" id="pTime">25:00</div>
         <div style="width:100%;display:flex;flex-direction:column;gap:14px;align-items:center">
           <div class="progress-arc"><i id="pArc" style="width:0"></i></div>
-          <div class="row" style="justify-content:center">
+          <div class="row" style="justify-content:center" id="pomoCtl">
             <button class="btn primary" id="pStart">▶ Start</button>
             <button class="btn" id="pSkip">Pomiń</button>
             <button class="btn ghost" id="pReset">Reset</button>
           </div>
           <button class="btn sm ghost" id="pBank" hidden>Zalicz przepracowane minuty</button>
+          <div class="row" style="justify-content:center" id="swCtl" hidden>
+            <button class="btn primary" id="swStart">▶ Start</button>
+            <button class="btn" id="swSave" disabled>✓ Zakończ i zapisz</button>
+            <button class="btn ghost" id="swReset" disabled>Wyzeruj</button>
+          </div>
+          <div class="small muted" id="swInfo" hidden></div>
         </div>
       </div>
       <div class="stack">
@@ -382,11 +395,11 @@ input[type=number]{width:78px}
           <p class="small muted" style="margin:0" id="pHint"></p>
         </div>
         <div class="glass box stack">
-          <div class="row between"><h3>Dzisiejsze pomodoro</h3><span class="mono small muted" id="pCount"></span></div>
+          <div class="row between"><h3>Dzisiejsze sesje</h3><span class="mono small muted" id="pCount"></span></div>
           <div class="tomatoes" id="tomatoes"></div>
           <div class="log" id="pLog"></div>
         </div>
-        <div class="glass box stack">
+        <div class="glass box stack" id="pomoSettings">
           <h3>Ustawienia czasu</h3>
           <div class="row between"><span>Skupienie</span><span><input type="number" min="5" max="90" id="sWork"> min</span></div>
           <div class="row between"><span>Krótka przerwa</span><span><input type="number" min="1" max="30" id="sShort"> min</span></div>
@@ -452,6 +465,7 @@ input[type=number]{width:78px}
   <div class="row" style="justify-content:flex-end"><button class="btn ghost" id="mNo">Anuluj</button><button class="btn primary" id="mYes">Tak</button></div>
 </div></div>
 <div class="toast" id="toast"></div>
+<button class="swpill" id="swPill" hidden title="Stoper — kliknij, aby przejść"></button>
 
 <script>
 /* ---------- content ---------- */
@@ -713,7 +727,7 @@ function renderToday(){
       <div>${tasks[t.id].map(x=>`<div class="task ${rec.t[x.id]?'done':''}"><input type="checkbox" class="chk" id="c-${x.id}" data-task="${x.id}" ${rec.t[x.id]?'checked':''}>
         <div><label for="c-${x.id}">${esc(x.t)}</label>${x.f?`<span class="frames">${esc(x.f)}</span>`:''}${x.a?` <a href="${x.a}" target="_blank" rel="noopener">otwórz ↗</a>`:''}${x.score?scoreBox(x,rec):''}</div></div>`).join('')}</div>
       <div class="quick" aria-label="Zmień minuty">${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="${n}">+${n}</button>`).join('')}${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="-${n}" ${m?'':'disabled'}>−${n}</button>`).join('')}<button data-reset="${t.id}" ${m?'':'disabled'} title="Wyzeruj minuty w tym obszarze">↺ zeruj</button>
-        <button data-focus="${t.id}" title="Pomodoro dla tej orbity">🌪 pomodoro</button></div>
+        <button data-focus="${t.id}" title="Pomodoro dla tej orbity">🌪 pomodoro</button><button data-swfocus="${t.id}" title="Stoper dla tej orbity">⏱ stoper</button></div>
       <div class="mrow"><span class="small muted">Wpisz ręcznie:</span><input type="number" min="0" max="600" id="mi-${t.id}" placeholder="min" aria-label="Minuty: ${t.name}"><button class="btn sm" data-madd="${t.id}">+ Dodaj</button><button class="btn sm ghost" data-mset="${t.id}" title="Ustaw dokładną liczbę minut na ten dzień">= Ustaw</button></div>
     </div>`}).join('');
   renderHabits();renderBanner();renderBackup();renderExtras();
@@ -755,7 +769,8 @@ $('#tracks').addEventListener('change',e=>{const id=e.target.dataset.task;if(!id
   const all=Object.values(tasksFor(Math.min(Math.max(dayNum(viewKey),1),30))).flat();if(all.every(x=>r.t[x.id]))toast('Wszystkie zadania dnia zaliczone ✦')});
 $('#tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add){const r=dayRec(viewKey);r.m[b.dataset.add]=Math.max(0,(r.m[b.dataset.add]||0)+ +b.dataset.n);save();renderToday();renderHeader()}
-  if(b.dataset.focus){pomoTrack=b.dataset.focus;go('pomo')}
+  if(b.dataset.focus){pomoTrack=b.dataset.focus;pmode='pomo';savePomo();go('pomo')}
+  if(b.dataset.swfocus){if(!sw.running)pomoTrack=b.dataset.swfocus;pmode='sw';savePomo();go('pomo')}
   if(b.dataset.madd||b.dataset.mset){manualMin(b.dataset.madd||b.dataset.mset,!!b.dataset.mset);return}
   if(b.dataset.reset){const id=b.dataset.reset,t=TRACKS.find(x=>x.id===id),r=dayRec(viewKey),m=r.m[id]||0;if(!m)return;
     ask(`Wyzerować ${t.name}?`,`Minuty w tym obszarze (${m} min) w tym dniu zmienią się na 0. Zadania i nawyki zostaną bez zmian.`).then(ok=>{if(!ok)return;
@@ -765,18 +780,24 @@ let noteT;$('#note').addEventListener('input',e=>{clearTimeout(noteT);const k=vi
 
 /* ---------- pomodoro ---------- */
 const PKEY='orbita-pomo-v1';
-let pomoTrack='sp',pm={mode:'work',running:false,endAt:0,left:null,cycle:0,startedAt:0};
-try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p){pm={...pm,...p};pomoTrack=p.track||pomoTrack}}catch(e){}
+let pomoTrack='sp',pmode='pomo',pm={mode:'work',running:false,endAt:0,left:null,cycle:0,startedAt:0};
+try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');if(p){pm={...pm,...p};pomoTrack=p.track||pomoTrack;pmode=p.pmode||'pomo';delete pm.track;delete pm.pmode}}catch(e){}
+/* stopwatch */
+const SWKEY='orbita-sw-v1';let sw={running:false,since:0,acc:0,pauses:0,started:''};
+try{const q=JSON.parse(localStorage.getItem(SWKEY)||'null');if(q)sw={...sw,...q}}catch(e){}
+const swSec=()=>Math.floor((sw.acc+(sw.running?Date.now()-sw.since:0))/1000);
+const hms=t=>`${Math.floor(t/3600)}:${pad(Math.floor(t%3600/60))}:${pad(t%60)}`;
+function saveSw(){try{localStorage.setItem(SWKEY,JSON.stringify(sw))}catch(e){}}
 const modeLen=m=>(m==='work'?state.pomo.work:m==='short'?state.pomo.short:state.pomo.long)*60;
 const leftNow=()=>pm.running?Math.max(0,Math.round((pm.endAt-Date.now())/1000)):(pm.left??modeLen(pm.mode));
-function savePomo(){try{localStorage.setItem(PKEY,JSON.stringify({...pm,track:pomoTrack}))}catch(e){}}
+function savePomo(){try{localStorage.setItem(PKEY,JSON.stringify({...pm,track:pomoTrack,pmode}))}catch(e){}}
 let actx=null;
 function chime(kind){try{if(!actx)return;const notes=kind==='work'?[659,784,988]:[523,659,523];
   notes.forEach((f,i)=>{const o=actx.createOscillator(),g=actx.createGain();o.type='sine';o.frequency.value=f;
     g.gain.setValueAtTime(0,actx.currentTime+i*.22);g.gain.linearRampToValueAtTime(.25,actx.currentTime+i*.22+.03);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+i*.22+.9);
     o.connect(g).connect(actx.destination);o.start(actx.currentTime+i*.22);o.stop(actx.currentTime+i*.22+1)})}catch(e){}}
-function bank(mins,trackId,full){if(mins<1)return;const k=todayKey(),r=dayRec(k);r.m[trackId]=(r.m[trackId]||0)+mins;if(full)r.p=(r.p||0)+1;
-  r.log.push({at:new Date().toTimeString().slice(0,5),tr:trackId,m:mins,full:!!full});if(r.log.length>40)r.log=r.log.slice(-40);save()}
+function bank(mins,trackId,full,kind){if(mins<1)return;const k=todayKey(),r=dayRec(k);r.m[trackId]=(r.m[trackId]||0)+mins;if(full)r.p=(r.p||0)+1;
+  r.log.push({at:new Date().toTimeString().slice(0,5),tr:trackId,m:mins,full:!!full,k:kind||''});if(r.log.length>40)r.log=r.log.slice(-40);save()}
 function finish(silent){
   if(pm.mode==='work'){bank(state.pomo.work,pomoTrack,true);pm.cycle++;
     pm.mode=pm.cycle%state.pomo.every===0?'long':'short';if(!silent){chime('work');toast(`+${state.pomo.work} min · ${TRACKS.find(t=>t.id===pomoTrack).name} ✦`)}}
@@ -786,7 +807,7 @@ function finish(silent){
   savePomo();renderAll()}
 // resume after reload
 if(pm.running&&pm.endAt<=Date.now()){finish(true)}
-$('#pStart').onclick=()=>{try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
+$('#pStart').onclick=()=>{if(sw.running){toast('Najpierw zapauzuj stoper');return}try{if(!actx)actx=new (window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){}
   if(pm.running){pm.left=leftNow();pm.running=false}else{const l=leftNow();pm.endAt=Date.now()+l*1000;pm.running=true;if(!pm.startedAt||l===modeLen(pm.mode))pm.startedAt=Date.now()}
   savePomo();renderPomo()};
 $('#pSkip').onclick=()=>{if(pm.mode==='work'){pm.mode=(pm.cycle+1)%state.pomo.every===0?'long':'short'}else pm.mode='work';pm.running=false;pm.left=null;pm.startedAt=0;savePomo();renderPomo()};
@@ -804,6 +825,9 @@ function buildFunnel(){const f=$('#funnel');let h='';const n=15;
   f.innerHTML=h}
 buildFunnel();
 function renderPomo(){
+  document.querySelectorAll('.pmseg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pm===pmode));
+  const isSw=pmode==='sw';$('#pomoCtl').hidden=isSw;$('#pomoSettings').hidden=isSw;$('#swCtl').hidden=!isSw;$('#swInfo').hidden=!isSw;if(isSw)$('#pBank').hidden=true;
+  if(isSw){renderSw();renderPomoSide();return}
   const l=leftNow(),len=modeLen(pm.mode);
   $('#pTime').textContent=pad(Math.floor(l/60))+':'+pad(l%60);
   $('#pArc').style.width=((len-l)/len*100)+'%';
@@ -812,17 +836,42 @@ function renderPomo(){
   const st=$('#stage');st.classList.toggle('running',pm.running);st.classList.toggle('calm',pm.mode!=='work');
   $('#pStart').textContent=pm.running?'❚❚ Pauza':(l<len?'▶ Wznów':'▶ Start');
   $('#pBank').hidden=!(pm.mode==='work'&&len-l>=60);
-  $('#pTracks').innerHTML=TRACKS.map(t=>`<button class="chip" data-tr="${t.id}" style="--c:${t.c}" aria-pressed="${t.id===pomoTrack}"><span class="dot"></span>${t.name}</button>`).join('');
+  renderPomoSide();
+  document.title=pm.running?`${pad(Math.floor(l/60))}:${pad(l%60)} · ${pm.mode==='work'?'skupienie':'przerwa'}`:'Orbita A2 → B2+';
+}
+function renderSw(){const t=swSec();$('#pTime').textContent=hms(t);
+  const tr=TRACKS.find(x=>x.id===pomoTrack);const r=peek(todayKey());const g=+state.goals[pomoTrack]||0;const done=(r.m[pomoTrack]||0)+Math.floor(t/60);
+  $('#pArc').style.width=(g?Math.min(100,done/g*100):0)+'%';
+  $('#pMode').textContent=sw.running?'⏱ Liczę czas nauki — telefon odłożony':t?'❚❚ Pauza — wróć, kiedy będziesz gotowa':'⏱ Stoper · gotowy';
+  $('#pMode').style.color=sw.running?'var(--accent)':'var(--muted)';
+  const st=$('#stage');st.classList.toggle('running',sw.running);st.classList.remove('calm');
+  $('#swStart').textContent=sw.running?'❚❚ Pauza':t?'▶ Wznów':'▶ Start';$('#swSave').disabled=t<1;$('#swReset').disabled=t<1&&!sw.running;
+  $('#swInfo').textContent=t?`Start ${sw.started} · pauzy: ${sw.pauses} · zapis doda ${Math.max(1,Math.round(t/60))} min do: ${tr.name} (dziś ${r.m[pomoTrack]||0}/${g} min)`:`Stoper liczy tylko czas, kiedy się uczysz. Pauzuj, gdy sięgasz po telefon.`;
+  document.title=sw.running?`⏱ ${hms(t)} · nauka`:t?`❚❚ ${hms(t)}`:'Orbita A2 → B2+'}
+function renderSwPill(){const p=$('#swPill');const t=swSec();const show=(sw.running||t>0)&&!(view==='pomo'&&pmode==='sw');p.hidden=!show;
+  if(show){p.textContent=(sw.running?'⏱ ':'❚❚ ')+hms(t);p.classList.toggle('paused',!sw.running)}}
+function renderPomoSide(){
   const tr=TRACKS.find(t=>t.id===pomoTrack);const r=peek(todayKey());
-  $('#pHint').textContent=`Ukończona sesja doda ${state.pomo.work} min do: ${tr.name} (dziś ${r.m[pomoTrack]||0}/${state.goals[pomoTrack]} min).`;
+  $('#pHint').textContent=pmode==='sw'?`Stoper zapisze czas do: ${tr.name} (dziś ${r.m[pomoTrack]||0}/${state.goals[pomoTrack]} min). Możesz zmienić obszar w każdej chwili.`:`Ukończona sesja doda ${state.pomo.work} min do: ${tr.name} (dziś ${r.m[pomoTrack]||0}/${state.goals[pomoTrack]} min).`;
   const p=r.p||0,target=Math.max(4,Math.ceil(goalTotal()/state.pomo.work));
   $('#pCount').textContent=`${p} / ${target}`;
   $('#tomatoes').innerHTML=Array.from({length:Math.max(target,p)},(_,i)=>`<span class="tomato ${i<p?'':'empty'}" title="${i<p?'ukończone':'do zrobienia'}"></span>`).join('');
-  $('#pLog').innerHTML=r.log&&r.log.length?r.log.slice().reverse().map(x=>{const t=TRACKS.find(y=>y.id===x.tr);return `<div><span><span class="dot" style="--c:${t.c};display:inline-block;width:8px;height:8px;margin-right:8px"></span>${t.name}</span><span class="mono muted">${x.at} · ${x.m} min${x.full?' ✦':''}</span></div>`}).join(''):'<div><span class="muted">Jeszcze żadnej sesji dziś.</span></div>';
+  $('#pLog').innerHTML=r.log&&r.log.length?r.log.slice().reverse().map(x=>{const t=TRACKS.find(y=>y.id===x.tr);return `<div><span><span class="dot" style="--c:${t.c};display:inline-block;width:8px;height:8px;margin-right:8px"></span>${t.name}</span><span class="mono muted">${x.at} · ${x.k==='sw'?'⏱ ':''}${x.m} min${x.full?' ✦':''}</span></div>`}).join(''):'<div><span class="muted">Jeszcze żadnej sesji dziś. ✦ = pomodoro · ⏱ = stoper</span></div>';
   $('#sWork').value=state.pomo.work;$('#sShort').value=state.pomo.short;$('#sLong').value=state.pomo.long;$('#sEvery').value=state.pomo.every;$('#sAuto').checked=!!state.pomo.auto;
-  document.title=pm.running?`${pad(Math.floor(l/60))}:${pad(l%60)} · ${pm.mode==='work'?'skupienie':'przerwa'}`:'Orbita A2 → B2+';
+  $('#pTracks').innerHTML=TRACKS.map(t=>`<button class="chip" data-tr="${t.id}" style="--c:${t.c}" aria-pressed="${t.id===pomoTrack}"><span class="dot"></span>${t.name}</button>`).join('');
 }
-setInterval(()=>{if(pm.running){if(leftNow()<=0)finish(false);else if(view==='pomo'||document.title.includes(':'))renderPomo()}},500);
+setInterval(()=>{if(pm.running){if(leftNow()<=0)finish(false);else if(view==='pomo'||document.title.includes(':'))renderPomo()}
+  if(sw.running){if(view==='pomo'&&pmode==='sw')renderSw();else document.title=`⏱ ${hms(swSec())} · nauka`}renderSwPill()},500);
+document.querySelectorAll('.pmseg button').forEach(b=>b.onclick=()=>{if(b.dataset.pm==='sw'&&pm.running){toast('Najpierw zapauzuj pomodoro');return}pmode=b.dataset.pm;savePomo();renderPomo();renderSwPill()});
+$('#swStart').onclick=()=>{if(pm.running){toast('Najpierw zapauzuj pomodoro');return}
+  if(sw.running){sw.acc+=Date.now()-sw.since;sw.running=false;sw.pauses++}else{if(!sw.started)sw.started=new Date().toTimeString().slice(0,5);sw.since=Date.now();sw.running=true}
+  saveSw();renderSw();renderSwPill()};
+$('#swSave').onclick=()=>{const t=swSec();if(t<30){toast('Za krótko — poniżej pół minuty');return}const m=Math.max(1,Math.round(t/60));
+  bank(m,pomoTrack,false,'sw');const tr=TRACKS.find(x=>x.id===pomoTrack);sw={running:false,since:0,acc:0,pauses:0,started:''};saveSw();
+  toast(`⏱ Zapisano ${m} min · ${tr.name}`);renderAll();renderSwPill()};
+$('#swReset').onclick=async()=>{const t=swSec();if(t>=60&&!await ask('Wyzerować stoper?',`Stoper ma ${hms(t)}. Ten czas nie zostanie zapisany.`))return;
+  sw={running:false,since:0,acc:0,pauses:0,started:''};saveSw();renderSw();renderSwPill()};
+$('#swPill').onclick=()=>{pmode='sw';savePomo();go('pomo')};
 
 /* ---------- progress ---------- */
 function renderProg(){
