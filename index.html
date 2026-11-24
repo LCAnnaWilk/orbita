@@ -575,7 +575,36 @@ const HABITS = [
 const LEVELS = ['A2','A2+','B1','B1+','B2','B2+','C1'];
 const SKILLS = [{id:'vocab',name:'Słownictwo'},{id:'listen',name:'Słuchanie'},{id:'read',name:'Czytanie'},{id:'write',name:'Pisanie'},{id:'speak',name:'Mowa'}];
 
-function tasksFor(day){
+
+/* ---------- business e-mails: new topic daily, repeated 3 days later ---------- */
+const MAIL_START='2026-11-24';
+const MAILS=[
+ ['Do dostawcy z Chin: prośba o Deklarację Zgodności (DoC) i raporty z badań przed wysyłką partii','Podaj nr zamówienia i produkt · poproś o DoC i test reports · termin przed załadunkiem','We kindly request… / Please provide… prior to shipment / Could you confirm that…'],
+ ['Do agencji celnej: zlecenie odprawy importowej kontenera','Załącz invoice, packing list, B/L · zapytaj o kod HS i szacunkową stawkę cła · podaj ETA','Please find attached… / We would like to ask you to clear… / Could you advise on the HS code…'],
+ ['Do klienta w UK: dokumenty eksportowe po Brexicie','Wyjaśnij: EORI, commercial invoice, deklaracja pochodzenia · kto płaci cło (Incoterms)','Following Brexit, the following documents are required… / Under DAP terms, import duties are…'],
+ ['Do spedytora: zapytanie ofertowe (RFQ) na fracht morski FCL Szanghaj–Gdańsk','Podaj wolumen, Incoterms FOB, gotowość towaru · poproś o stawkę, transit time i ważność oferty','We are looking for a quotation for… / Please include transit time and validity of the offer'],
+ ['Do dostawcy: reklamacja — brak oznakowania CE na etykiecie, wstrzymanie przyjęcia partii','Opisz niezgodność · zdjęcia w załączniku · czego oczekujesz i do kiedy','We regret to inform you that… / The goods do not comply with… / We expect corrective action by…'],
+ ['Do działu sprzedaży: nowe wymagania GPSR dla produktów','Wyjaśnij krótko, co się zmienia · co sprzedaż musi sprawdzić · kogo pytać','Please be advised that… / As of…, all products must… / Should you have any questions…'],
+ ['Do klienta: pochodzenie towaru i preferencyjne cło (dowód pochodzenia)','Potwierdź kraj pochodzenia · jaki dokument dołączysz · ograniczenia','We hereby confirm that the goods originate in… / Please note that preferential origin requires…'],
+ ['Do przewoźnika: kontener utknął w porcie — demurrage i nowe ETA','Podaj nr kontenera · poproś o aktualne ETA · zapytaj o zwolnienie z opłat','Could you please update us on… / We would appreciate it if the demurrage charges could be waived'],
+ ['Do dostawcy: deklaracja REACH i RoHS (substancje SVHC)','Wymień produkty · poproś o aktualne deklaracje · wyjaśnij, po co i do kiedy','In order to ensure compliance with REACH… / Please confirm whether any SVHC are present above 0.1%'],
+ ['Do klienta w USA: oferta eksportowa z warunkami dostawy i płatności','Produkt, cena, Incoterms DAP, termin płatności, czas dostawy, dokumenty','We are pleased to offer… / Delivery terms: DAP… / Payment terms: 30 days from invoice date'],
+ ['Do agencji celnej: korekta zgłoszenia celnego (błędny kod HS / wartość)','Nr zgłoszenia · co było błędne · prawidłowe dane · prośba o korektę','We have noticed an error in… / The correct HS code should be… / Please amend the declaration'],
+ ['Do klienta: potwierdzenie kontroli sankcji UE i dual-use przed eksportem','Co sprawdziliście · wynik · jakie dokumenty możesz przekazać','We have screened the transaction against… / The goods are not listed as dual-use items'],
+ ['Do dostawcy: wymogi etykietowania i instrukcji w języku polskim','Co musi być na etykiecie · język instrukcji · termin wdrożenia','All products placed on the Polish market must… / Please ensure that the label includes…'],
+ ['Do zespołu: podsumowanie spotkania — zmiana trasy dostaw i dłuższy lead time','Decyzje · nowy czas dostawy · kto co robi · następny krok','Following today\'s meeting, we agreed that… / Action points: … / The next review is scheduled for…'],
+ ['Do klienta: odpowiedź na reklamację — brak certyfikatu przy dostawie','Przeproś · wyjaśnij przyczynę · kiedy dostarczysz dokument · jak zapobiegniesz','We apologise for the inconvenience… / The certificate will be sent by… / To prevent this in future…'],
+ ['Do dostawcy: zapowiedź audytu fabryki i kwestionariusz compliance','Cel audytu · proponowany termin · lista dokumentów do przygotowania','We would like to schedule an audit… / Please complete the attached questionnaire by…'],
+ ['Do banku / klienta: rozbieżności w dokumentach akredytywy (L/C)','Nr L/C · jakie rozbieżności · propozycja rozwiązania','The bank has reported the following discrepancies… / We propose to amend…'],
+ ['Do przełożonego: miesięczny raport import / eksport','KPI (liczba odpraw, terminowość, koszty) · problemy · plan na kolejny miesiąc','In November, we handled… / The main challenge was… / Next month we plan to…'],
+ ['Do dostawcy: CBAM — dane o emisjach wbudowanych dla importu stali / aluminium','Wyjaśnij obowiązek raportowy · jakich danych potrzebujesz · termin','Under CBAM, we are required to report… / Please provide the embedded emissions data for…'],
+ ['Do spedytora: zgłoszenie szkody w transporcie (claim)','Co uszkodzone · kiedy wykryto · protokół i zdjęcia · roszczenie','We hereby notify you of damage to… / Please find attached the damage report / We claim compensation of…']
+];
+function mailFor(dateKey){const k=diffDays(MAIL_START,dateKey);if(k<0)return null;
+  const block=Math.floor(k/6),pos=k%6,idx=(block*3+pos%3)%MAILS.length,rep=pos>=3;
+  return {m:MAILS[idx],rep,first:rep?addDays(dateKey,-3):null}}
+
+function tasksFor(day,dateKey){
   const d = Math.min(Math.max(day,1),30), i = d-1;
   const wk = WEEKS.find(w=>d>=w.from&&d<=w.to);
   const review = [7,14,21].includes(d);
@@ -589,7 +618,10 @@ function tasksFor(day){
     be:[
       {id:'be1', t:'Tłumaczenie zdań PL → EN w Quizie słówek angielskich — rundy po 10 zdań, na głos i na piśmie', a:L.quiz, score:8},
       {id:'be3', t:'Fiszki EN → PL — widzisz angielskie słowo i mówisz, co znaczy', f:'Ustaw kierunek EN → PL; nie znasz słowa? powiedz zdanie, w którym go użyjesz', a: d%2?L.be3:L.fiszkiBiz},
-      {id:'be2', t: d>=22 && d%2===0 ? 'Trener Q&A z inwestorami — 3 pytania' : 'Napisz maila (6–8 zdań) na temat: '+wk.focus.split(': ')[1], a: d>=22&&d%2===0?L.qa:null}
+      ...(d>=22&&d%2===0?[{id:'be4', t:'Trener Q&A z inwestorami — 3 pytania', a:L.qa}]:[]),
+      (()=>{const ml=dateKey&&mailFor(dateKey);if(!ml)return {id:'be2', t:'Napisz maila (6–8 zdań) na temat: '+wk.focus.split(': ')[1]};
+        const fd=ml.first?parseKey(ml.first).toLocaleDateString('pl-PL',{day:'numeric',month:'long'}):'';
+        return {id:'be2', t:(ml.rep?'🔁 Powtórka maila: ':'🆕 Mail (6–8 zdań): ')+ml.m[0], f:(ml.rep?`Pisałaś go ${fd} — napisz od nowa, bez zaglądania do poprzedniej wersji. `:'')+'Uwzględnij: '+ml.m[1]+' · Zwroty: '+ml.m[2]}})()
     ],
     sp:[
       {id:'sp1', t:`Mów ${review?'bez przerwy':'3 × '+mins+' min'}: ${SPEAK[i][0]}`, f:SPEAK[i][1]},
@@ -717,7 +749,7 @@ function renderToday(){
   $('#dGrammar').innerHTML='Gramatyka etapu: '+wk.grammar;
   const g=goalTotal();
   $('#dMeter').innerHTML=TRACKS.map(t=>`<i style="width:${g?Math.min(rec.m[t.id]||0,state.goals[t.id])/g*100:0}%;background:${t.c};box-shadow:0 0 10px ${t.c}"></i>`).join('');
-  const tasks=tasksFor(d);const all=Object.values(tasks).flat();const done=all.filter(x=>rec.t[x.id]).length;
+  const tasks=tasksFor(d,viewKey);const all=Object.values(tasks).flat();const done=all.filter(x=>rec.t[x.id]).length;
   $('#dMin').textContent=`${fmtMin(dayTotal(viewKey))} z ${fmtMin(g)}`;
   $('#dTasks').textContent=`${done}/${all.length} zadań`;
   $('#tracks').innerHTML=TRACKS.map(t=>{const m=rec.m[t.id]||0,gt=+state.goals[t.id]||0;
@@ -766,7 +798,7 @@ const habitClick=e=>{const b=e.target.closest('[data-habit]');if(!b)return;
 $('#habits').addEventListener('click',e=>habitClick(e));$('#skin').addEventListener('click',e=>{habitClick(e);const r=peek(viewKey);if(e.target.closest('[data-habit]')&&r.h.retinal&&r.h.glycolic)setTimeout(()=>toast('⚠️ Retinal i kwas tego samego wieczoru — upewnij się, że tak miało być'),900)});
 $('#tracks').addEventListener('change',e=>{const id=e.target.dataset.task;if(!id)return;const r=dayRec(viewKey);
   if(e.target.checked)r.t[id]=true;else delete r.t[id];save();renderToday();renderHeader();
-  const all=Object.values(tasksFor(Math.min(Math.max(dayNum(viewKey),1),30))).flat();if(all.every(x=>r.t[x.id]))toast('Wszystkie zadania dnia zaliczone ✦')});
+  const all=Object.values(tasksFor(Math.min(Math.max(dayNum(viewKey),1),30),viewKey)).flat();if(all.every(x=>r.t[x.id]))toast('Wszystkie zadania dnia zaliczone ✦')});
 $('#tracks').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.add){const r=dayRec(viewKey);r.m[b.dataset.add]=Math.max(0,(r.m[b.dataset.add]||0)+ +b.dataset.n);save();renderToday();renderHeader()}
   if(b.dataset.focus){pomoTrack=b.dataset.focus;pmode='pomo';savePomo();go('pomo')}
