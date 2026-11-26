@@ -241,6 +241,19 @@ input[type=number]{width:78px}
 .qchip button{border:0;background:none;color:var(--dim);font-size:15px;line-height:1;padding:0 4px;border-radius:99px}
 .qchip button:hover{color:var(--bad)}
 .qsum{font:500 12px var(--mono);color:var(--muted)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chs button{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px}
+.chs button[aria-pressed="true"]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:0 0 12px -4px var(--c)}
+.chlinks{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
+.lnbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(5,8,22,.35);display:flex;flex-direction:column;gap:8px}
+.lnrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.lnrow select,.lnrow input{padding:5px 8px!important}
+.lnrow input{width:64px}
+.lnchaps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.lnchaps button{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:8px;padding:5px 0;font:500 11.5px var(--mono);color:var(--muted);overflow:hidden}
+.lnchaps button i{position:absolute;left:0;bottom:0;height:3px;background:var(--c);box-shadow:0 0 6px var(--c)}
+.lnchaps button.cur{border-color:var(--c);color:var(--ink)}
+.lnchaps button.full{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}
 .xform{display:grid;grid-template-columns:1fr auto auto auto;gap:8px;align-items:center}
 @media (max-width:640px){.qbox{margin-top:8px;display:flex;flex-direction:column;gap:6px}
 .qrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
@@ -253,6 +266,19 @@ input[type=number]{width:78px}
 .qchip button{border:0;background:none;color:var(--dim);font-size:15px;line-height:1;padding:0 4px;border-radius:99px}
 .qchip button:hover{color:var(--bad)}
 .qsum{font:500 12px var(--mono);color:var(--muted)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chs button{border:1px solid var(--line2);background:rgba(255,255,255,.04);color:var(--muted);border-radius:99px;padding:6px 12px;font-weight:600;font-size:13px}
+.chs button[aria-pressed="true"]{color:var(--ink);border-color:var(--c);background:color-mix(in srgb,var(--c) 20%,transparent);box-shadow:0 0 12px -4px var(--c)}
+.chlinks{display:flex;flex-direction:column;gap:4px;margin-top:8px;font-size:13.5px}
+.lnbox{margin-top:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:rgba(5,8,22,.35);display:flex;flex-direction:column;gap:8px}
+.lnrow{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+.lnrow select,.lnrow input{padding:5px 8px!important}
+.lnrow input{width:64px}
+.lnchaps{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.lnchaps button{position:relative;border:1px solid var(--line);background:rgba(255,255,255,.03);border-radius:8px;padding:5px 0;font:500 11.5px var(--mono);color:var(--muted);overflow:hidden}
+.lnchaps button i{position:absolute;left:0;bottom:0;height:3px;background:var(--c);box-shadow:0 0 6px var(--c)}
+.lnchaps button.cur{border-color:var(--c);color:var(--ink)}
+.lnchaps button.full{background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--ink)}
 .xform{grid-template-columns:1fr 1fr}.xform #xText{grid-column:1/-1}}
 .xform input[type=text]{width:100%;background:rgba(5,8,22,.5);border:1px solid var(--line2);border-radius:10px;padding:9px 12px;color:var(--ink)}
 .xform input[type=number]{width:70px}
@@ -327,7 +353,7 @@ input[type=number]{width:78px}
     <div class="glass box stack">
       <div class="row between"><h3>✨ Dodatkowo dziś</h3><span class="small muted" id="xCount"></span></div>
       <form class="xform" id="xForm" autocomplete="off">
-        <input type="text" id="xText" maxlength="160" placeholder="Co jeszcze zrobiłaś? np. serial po angielsku" aria-label="Co jeszcze zrobiłaś">
+        <input type="text" id="xText" maxlength="160" placeholder="Co jeszcze zrobiłaś? np. podcast po angielsku" aria-label="Co jeszcze zrobiłaś">
         <select id="xTrack" aria-label="Obszar">
           <option value="">Inne</option><option value="ee">Everyday English</option><option value="be">Business English</option><option value="sp">Mowa</option><option value="lg">Słówka logistyczne</option>
         </select>
@@ -471,7 +497,8 @@ input[type=number]{width:78px}
 /* ---------- content ---------- */
 const L = {
   fiszkiEE:'https://claude.ai/artifact/8JiE2id8bRnqDPUF9xjEJj',
-  a1c1:'https://claude.ai/artifact/NMAGbcfvtGAZpKUWT1TiCq',
+  prep:'https://claude.ai/artifact/SstFpm9itS3wYgqv6pFCtT',
+  verbs:'https://claude.ai/artifact/4LfGD2R4oXJZqBVZa9T3Aj',
   quiz:'https://claude.ai/artifact/T8CY4Kvw5daSgnPZBUfhyk',
   be3:'https://claude.ai/artifact/5JFifp2wtfCpP8shENFkMj',
   fiszkiBiz:'https://claude.ai/artifact/HcUSHUhG58z2REe5n4mTmF',
@@ -491,7 +518,7 @@ const WEEKS = [
   {n:1, planet:'Mars', name:'Fundament', from:1, to:7, focus:'Mowa A2 → A2+: o sobie, pracy i dniu', grammar:'<b>Past Simple vs Present Perfect.</b> "I <i>worked</i> in Gdańsk in 2020" (zamknięte) vs "I <i>have worked</i> here for three years" (trwa do dziś).',
    checks:['Przedstawię się i opowiem o pracy przez 2 min bez notatek','Opowiem o przeszłości w Past Simple bez polskich wtrąceń','Znam 40 nowych słów logistycznych','Utrzymam 3-minutowy small talk']},
   {n:2, planet:'Jowisz', name:'Płynność', from:8, to:14, focus:'Mowa B1: procesy i problemy w logistyce', grammar:'<b>Strona bierna.</b> "The goods <i>are loaded</i> / <i>were delivered</i> / <i>will be shipped</i> on Monday."',
-   checks:['Wyjaśnię proces wysyłki krok po kroku (strona bierna)','Poinformuję klienta o opóźnieniu przez telefon','Rozumiem 10 minut serialu z angielskimi napisami bez pauzowania','Napiszę maila do przewoźnika w 10 minut']},
+   checks:['Wyjaśnię proces wysyłki krok po kroku (strona bierna)','Poinformuję klienta o opóźnieniu przez telefon','Rozumiem nagranie w Fiszkach EE bez czytania tekstu','Napiszę maila do przewoźnika w 10 minut']},
   {n:3, planet:'Saturn', name:'Biznes', from:15, to:21, focus:'B2: spotkania, maile, negocjacje', grammar:'<b>Tryby warunkowe 1 i 2.</b> "If you confirm today, we <i>will ship</i> on Monday." · "If we had more trucks, we <i>would</i> cut lead times."',
    checks:['Poprowadzę 5-minutowe spotkanie po angielsku','Wynegocjuję cenę zwrotami warunkowymi','Zaprezentuję 3 KPI z liczbami','Odpowiem na reklamację spokojnie i profesjonalnie']},
   {n:4, planet:'Neptun', name:'Precyzja', from:22, to:30, focus:'B2+: kolokacje, opinie, prezentacje, Q&A', grammar:'<b>Hedging i inwersja.</b> "It would seem that…", "Arguably…", "Not only did we cut costs, but we also…"',
@@ -611,9 +638,8 @@ function tasksFor(day,dateKey){
   const mins = d<=7?2:d<=21?3:4;
   return {
     ee:[
-      {id:'ee1', t: d%2 ? 'Serial lub YouTube po angielsku — 15 min z angielskimi napisami' : 'Fiszki EE — 15 min słuchania i powtarzania', f: d%2 ? 'Wypisz 3 zwroty, które usłyszałaś, i powiedz je na głos' : null, a: d%2?null:L.fiszkiEE},
-      {id:'ee2', t: d%2 ? 'a1-c1 — 20 nowych fiszek z Oxford 3000/5000' : 'a1-c1 — tłumaczenie 5 zdań z dzisiejszymi słowami', a:L.a1c1},
-      {id:'ee3', t:'Learnote — powtórka słówek, 10 min', f:'Na koniec wybierz 3 słowa i powiedz z nimi zdania na głos'}
+      {id:'ee1', t:'Fiszki EE — 15 min słuchania i powtarzania', a:L.fiszkiEE},
+      {id:'ee2', t:'Wybierz na dziś (jedno lub kilka):', choice:true}
     ],
     be:[
       {id:'be1', t:'Tłumaczenie zdań PL → EN w Quizie słówek angielskich — rundy po 10 zdań, na głos i na piśmie', a:L.quiz, score:8},
@@ -625,7 +651,7 @@ function tasksFor(day,dateKey){
     ],
     sp:[
       {id:'sp1', t:`Mów ${review?'bez przerwy':'3 × '+mins+' min'}: ${SPEAK[i][0]}`, f:SPEAK[i][1]},
-      {id:'sp2', t:'Shadowing 10 min — powtarzaj za lektorem w Fiszkach EE, naśladując rytm i intonację', a:L.fiszkiEE},
+      {id:'sp2', t:'Shadowing 10 min w Speaking Coach — powtarzaj za lektorem, naśladując rytm i intonację', a:L.coach},
       {id:'sp3', t: d>=15 ? 'Speaking Coach — 1 rozmowa na temat dnia' : 'Speaking Coach — 1 krótka rozmowa', a:L.coach}
     ],
     lg:[
@@ -645,14 +671,14 @@ const addDays=(k,n)=>{const d=parseKey(k);d.setDate(d.getDate()+n);return keyOf(
 const diffDays=(a,b)=>Math.round((parseKey(b)-parseKey(a))/864e5);
 function defState(){return {v:1,start:todayKey(),goals:{ee:30,be:40,sp:50,lg:30},days:{},checks:{},
   skills:{start:{vocab:2,listen:2,read:2,write:2,speak:0},now:{vocab:2,listen:2,read:2,write:2,speak:0}},
-  pomo:{work:25,short:5,long:15,every:4,auto:true},ht:{gym:3,read:5,friends:1},rw:{text:{},got:{},seen:{}},lastBackup:0,updated:0}}
+  pomo:{work:25,short:5,long:15,every:4,auto:true},ht:{gym:3,read:5,friends:1},rw:{text:{},got:{},seen:{}},lastBackup:0,ln:{cur:5,done:{}},updated:0}}
 function normalize(s){const d=defState();if(!s||typeof s!=='object')return d;
-  return {...d,...s,goals:{...d.goals,...(s.goals||{})},pomo:{...d.pomo,...(s.pomo||{})},ht:{...d.ht,...(s.ht||{})},rw:{text:{...((s.rw||{}).text||{})},got:{...((s.rw||{}).got||{})},seen:{...((s.rw||{}).seen||{})}},days:s.days||{},checks:s.checks||{},
+  return {...d,...s,goals:{...d.goals,...(s.goals||{})},pomo:{...d.pomo,...(s.pomo||{})},ht:{...d.ht,...(s.ht||{})},ln:{cur:(s.ln||{}).cur||5,done:{...((s.ln||{}).done||{})}},rw:{text:{...((s.rw||{}).text||{})},got:{...((s.rw||{}).got||{})},seen:{...((s.rw||{}).seen||{})}},days:s.days||{},checks:s.checks||{},
     skills:{start:{...d.skills.start,...((s.skills||{}).start||{})},now:{...d.skills.now,...((s.skills||{}).now||{})}}}}
 let state=defState();
 try{const raw=localStorage.getItem(KEY);if(raw)state=normalize(JSON.parse(raw))}catch(e){}
-const dayRec=k=>{if(!state.days[k])state.days[k]={m:{ee:0,be:0,sp:0,lg:0},t:{},h:{},w:0,p:0,n:'',log:[]};const r=state.days[k];r.m=r.m||{ee:0,be:0,sp:0,lg:0};r.t=r.t||{};r.h=r.h||{};r.log=r.log||[];r.x=r.x||[];r.q=r.q||{};return r};
-const peek=k=>{const r=state.days[k]||{};return {q:r.q||{},x:r.x||[],m:r.m||{ee:0,be:0,sp:0,lg:0},t:r.t||{},h:r.h||{},w:r.w||0,p:r.p||0,n:r.n||'',log:r.log||[]}};
+const dayRec=k=>{if(!state.days[k])state.days[k]={m:{ee:0,be:0,sp:0,lg:0},t:{},h:{},w:0,p:0,n:'',log:[]};const r=state.days[k];r.m=r.m||{ee:0,be:0,sp:0,lg:0};r.t=r.t||{};r.h=r.h||{};r.log=r.log||[];r.x=r.x||[];r.q=r.q||{};r.ch=r.ch||{};return r};
+const peek=k=>{const r=state.days[k]||{};return {ch:r.ch||{},q:r.q||{},x:r.x||[],m:r.m||{ee:0,be:0,sp:0,lg:0},t:r.t||{},h:r.h||{},w:r.w||0,p:r.p||0,n:r.n||'',log:r.log||[]}};
 const weekKeys=k=>{const d=parseKey(k);const off=(d.getDay()+6)%7;const mon=addDays(k,-off);return Array.from({length:7},(_,i)=>addDays(mon,i))};
 const habitStreak=id=>{let k=todayKey(),n=0;if(!peek(k).h[id])k=addDays(k,-1);while(peek(k).h[id]){n++;k=addDays(k,-1)}return n};
 const goalTotal=()=>TRACKS.reduce((a,t)=>a+(+state.goals[t.id]||0),0);
@@ -757,7 +783,7 @@ function renderToday(){
       <div class="thead"><span class="tname"><span class="dot"></span>${t.name}</span><span class="tmins">${m} / ${gt} min</span></div>
       <div class="tbar"><i style="width:${gt?Math.min(100,m/gt*100):0}%"></i></div>
       <div>${tasks[t.id].map(x=>`<div class="task ${rec.t[x.id]?'done':''}"><input type="checkbox" class="chk" id="c-${x.id}" data-task="${x.id}" ${rec.t[x.id]?'checked':''}>
-        <div><label for="c-${x.id}">${esc(x.t)}</label>${x.f?`<span class="frames">${esc(x.f)}</span>`:''}${x.a?` <a href="${x.a}" target="_blank" rel="noopener">otwórz ↗</a>`:''}${x.score?scoreBox(x,rec):''}</div></div>`).join('')}</div>
+        <div><label for="c-${x.id}">${esc(x.t)}</label>${x.f?`<span class="frames">${esc(x.f)}</span>`:''}${x.a?` <a href="${x.a}" target="_blank" rel="noopener">otwórz ↗</a>`:''}${x.score?scoreBox(x,rec):''}${x.choice?choiceBox(x,rec):''}</div></div>`).join('')}</div>
       <div class="quick" aria-label="Zmień minuty">${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="${n}">+${n}</button>`).join('')}${[5,15,25].map(n=>`<button data-add="${t.id}" data-n="-${n}" ${m?'':'disabled'}>−${n}</button>`).join('')}<button data-reset="${t.id}" ${m?'':'disabled'} title="Wyzeruj minuty w tym obszarze">↺ zeruj</button>
         <button data-focus="${t.id}" title="Pomodoro dla tej orbity">🌪 pomodoro</button><button data-swfocus="${t.id}" title="Stoper dla tej orbity">⏱ stoper</button></div>
       <div class="mrow"><span class="small muted">Wpisz ręcznie:</span><input type="number" min="0" max="600" id="mi-${t.id}" placeholder="min" aria-label="Minuty: ${t.name}"><button class="btn sm" data-madd="${t.id}">+ Dodaj</button><button class="btn sm ghost" data-mset="${t.id}" title="Ustaw dokładną liczbę minut na ten dzień">= Ustaw</button></div>
@@ -918,6 +944,7 @@ function renderProg(){
     [`${streak()}<small> dni</small>`,'seria (≥50% celu)'],
     [`${pomos}`,'ukończone pomodoro'],
     [`${words}`,'nowe słówka'],
+    [`${lnTotal()}<small> / ${(LN_TO-LN_FROM+1)*LN_PER}</small>`,'📚 Learnote — wyrażenia'],
     [`${allKeys.reduce((a,k)=>a+((state.days[k].x||[]).length),0)}`,'✨ dodatkowe aktywności'],
     (()=>{const rs=allKeys.flatMap(k=>Object.values(state.days[k].q||{}).flat());const av=rs.length?Math.round(rs.reduce((a,r)=>a+rp(r),0)/rs.length):0;return [`${rs.length}<small>${rs.length?' · śr. '+av+'%':''}</small>`,'🧩 rundy quizu']})(),
     [`${met}<small> / 30</small>`,'dni z pełnym celem'],
@@ -1087,6 +1114,35 @@ function manualMin(id,set){const el=$('#mi-'+id);const v=el.value.trim();const n
   const r=dayRec(viewKey);r.m[id]=set?n:Math.min(1440,(r.m[id]||0)+n);save();renderToday();renderHeader();
   toast(set?`${t.name}: ustawiono ${n} min`:`${t.name}: +${n} min`)}
 $('#tracks').addEventListener('keydown',e=>{if(e.key!=='Enter')return;const m=(e.target.id||'').match(/^mi-(.+)$/);if(!m)return;e.preventDefault();manualMin(m[1],false)});
+
+
+/* ---------- everyday choice + Learnote chapters ---------- */
+const CHOICES=[{id:'b2',name:'Czasowniki B2',a:'verbs'},{id:'c1',name:'Czasowniki C1',a:'verbs'},{id:'prep',name:'Angielskie przyimki',a:'prep'},{id:'ln',name:'Learnote — słówka'}];
+const LN_FROM=5,LN_TO=20,LN_PER=50;
+const lnDone=c=>Math.min(LN_PER,+(state.ln.done[c]||0));
+const lnTotal=()=>{let t=0;for(let c=LN_FROM;c<=LN_TO;c++)t+=lnDone(c);return t};
+function choiceBox(x,rec){const sel=(rec.ch||{})[x.id]||{};
+  let h=`<div class="chs">${CHOICES.map(c=>`<button data-ch="${c.id}" data-chtask="${x.id}" aria-pressed="${!!sel[c.id]}">${c.name}</button>`).join('')}</div>`;
+  const links=CHOICES.filter(c=>sel[c.id]&&c.a);
+  if(links.length)h+=`<div class="chlinks">${links.map(c=>`<span>${c.name} — <a href="${L[c.a]}" target="_blank" rel="noopener">otwórz ↗</a></span>`).join('')}</div>`;
+  if(sel.ln){const cur=state.ln.cur,dn=lnDone(cur);
+    h+=`<div class="lnbox"><div class="lnrow">Rozdział <select id="lnSel" aria-label="Rozdział Learnote">${Array.from({length:LN_TO-LN_FROM+1},(_,i)=>LN_FROM+i).map(c=>`<option value="${c}" ${c===cur?'selected':''}>${c}${lnDone(c)>=LN_PER?' ✓':''}</option>`).join('')}</select>
+      · umiem <b style="color:var(--ink)">${dn}/${LN_PER}</b> wyrażeń</div>
+      <div class="lnrow"><button class="btn sm" data-lnadd="5">+5</button><button class="btn sm" data-lnadd="10">+10</button><button class="btn sm ghost" data-lnadd="-5" ${dn?'':'disabled'}>−5</button>
+      ustaw: <input type="number" min="0" max="${LN_PER}" id="lnSet" placeholder="${dn}" aria-label="Ile wyrażeń umiem"><button class="btn sm ghost" data-lnset="1">= Ustaw</button></div>
+      <div class="lnchaps">${Array.from({length:LN_TO-LN_FROM+1},(_,i)=>LN_FROM+i).map(c=>{const v=lnDone(c);return `<button data-lnpick="${c}" class="${c===cur?'cur':''} ${v>=LN_PER?'full':''}" title="Rozdział ${c}: ${v}/${LN_PER}">${c}<i style="width:${v/LN_PER*100}%"></i></button>`}).join('')}</div>
+      <div class="lnrow">Łącznie: ${lnTotal()} / ${(LN_TO-LN_FROM+1)*LN_PER} wyrażeń z rozdziałów ${LN_FROM}–${LN_TO}</div></div>`}
+  return h}
+function lnSetVal(v){const c=state.ln.cur;const before=lnDone(c);const n=Math.max(0,Math.min(LN_PER,Math.round(v)));state.ln.done[c]=n;save();renderToday();
+  if(n>=LN_PER&&before<LN_PER)toast(`📚 Rozdział ${c} opanowany! ★`)}
+$('#tracks').addEventListener('click',e=>{const b=e.target.closest('[data-ch],[data-lnadd],[data-lnset],[data-lnpick]');if(!b)return;
+  if(b.dataset.ch){if(diffDays(todayKey(),viewKey)>0){toast('Tego dnia jeszcze nie było 🙂');return}
+    const r=dayRec(viewKey),t=b.dataset.chtask;r.ch[t]=r.ch[t]||{};if(r.ch[t][b.dataset.ch])delete r.ch[t][b.dataset.ch];else r.ch[t][b.dataset.ch]=true;save();renderToday();return}
+  if(b.dataset.lnadd){lnSetVal(lnDone(state.ln.cur)+ +b.dataset.lnadd);return}
+  if(b.dataset.lnset){const v=$('#lnSet').value;if(v===''){$('#lnSet').focus();return}lnSetVal(+v);return}
+  if(b.dataset.lnpick){state.ln.cur=+b.dataset.lnpick;save();renderToday()}});
+$('#tracks').addEventListener('change',e=>{if(e.target.id==='lnSel'){state.ln.cur=+e.target.value;save();renderToday()}});
+$('#tracks').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='lnSet'){e.preventDefault();if(e.target.value!=='')lnSetVal(+e.target.value)}});
 
 /* ---------- render ---------- */
 function renderView(){if(view==='today')renderToday();if(view==='pomo')renderPomo();if(view==='prog')renderProg();if(view==='plan')renderPlan()}
